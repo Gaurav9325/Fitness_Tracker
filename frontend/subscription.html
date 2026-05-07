@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FitPro — Pro Membership</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="shell"></div>
+<div class="app-shell">
+  <div class="main-content">
+    <div class="page-header">
+      <h1 style="font-size:22px;font-weight:700">Pro Membership</h1>
+      <button data-theme-toggle class="btn btn-icon btn-ghost">☀️</button>
+    </div>
+    <div class="page-body" style="max-width:700px">
+
+      <div id="sub-status" class="card" style="margin-bottom:24px"></div>
+
+      <div class="grid-2" style="gap:20px;margin-bottom:24px">
+        <!-- Free -->
+        <div class="card">
+          <div style="font-size:18px;font-weight:700;margin-bottom:4px">Free</div>
+          <div style="font-size:32px;font-weight:800;margin-bottom:16px">$0<span style="font-size:14px;font-weight:400;color:var(--text-2)">/month</span></div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;font-size:14px;margin-bottom:20px">
+            <li>✓ Workout tracking & logging</li>
+            <li>✓ Nutrition logger</li>
+            <li>✓ Progress photos</li>
+            <li>✓ Community feed</li>
+            <li>✓ Basic video library</li>
+            <li style="color:var(--text-3)">✗ AI Coach (GPT-4o)</li>
+            <li style="color:var(--text-3)">✗ AI plan generation</li>
+            <li style="color:var(--text-3)">✗ Auto plan adjustment</li>
+          </ul>
+          <div style="font-size:13px;color:var(--text-2);text-align:center">Current free plan</div>
+        </div>
+
+        <!-- Pro -->
+        <div class="card" style="border-color:var(--emerald);background:linear-gradient(135deg,rgba(57,255,130,0.05),transparent);position:relative;overflow:hidden">
+          <div style="position:absolute;top:0;right:0;background:var(--violet);color:#fff;font-size:11px;font-weight:700;padding:4px 14px;border-radius:0 0 0 8px">Most Popular</div>
+          <div style="font-size:18px;font-weight:700;margin-bottom:4px;color:var(--emerald)">Pro</div>
+          <div style="font-size:32px;font-weight:800;margin-bottom:16px;color:var(--emerald)">$9.99<span style="font-size:14px;font-weight:400;color:var(--text-2)">/month</span></div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;font-size:14px;margin-bottom:20px">
+            <li>✓ Everything in Free</li>
+            <li style="color:var(--emerald)">✓ Unlimited AI Coach (GPT-4o)</li>
+            <li style="color:var(--emerald)">✓ AI workout plan generation</li>
+            <li style="color:var(--emerald)">✓ 200+ premium videos</li>
+            <li style="color:var(--emerald)">✓ Auto plan adjustment weekly</li>
+            <li style="color:var(--emerald)">✓ Advanced analytics</li>
+            <li style="color:var(--emerald)">✓ Priority support</li>
+          </ul>
+          <button class="btn btn-primary" style="width:100%" id="btn-upgrade">Upgrade to Pro →</button>
+        </div>
+      </div>
+
+      <div id="billing-section" style="display:none">
+        <div class="card">
+          <div class="section-title">Billing</div>
+          <p style="font-size:13px;color:var(--text-2);margin-bottom:12px">Manage your subscription, update payment methods, or cancel anytime.</p>
+          <button class="btn btn-ghost" id="btn-portal">Manage Billing →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+window.API_BASE = 'http://localhost:8000/api';
+import { api } from './js/api.js';
+import { buildSidebar, initTheme, toast, toggleTheme } from './js/ui.js';
+import { requireAuth } from './js/auth.js';
+
+requireAuth();
+initTheme();
+document.getElementById('shell').innerHTML = buildSidebar('subscription.html');
+document.querySelectorAll('[data-theme-toggle]').forEach(b => b.addEventListener('click', toggleTheme));
+
+let status = { is_premium: false };
+try { status = await api('/subscriptions/status'); } catch {}
+
+const statusEl = document.getElementById('sub-status');
+if (status.is_premium) {
+  statusEl.innerHTML = `<div style="display:flex;align-items:center;gap:12px">
+    <span style="font-size:32px">⭐</span>
+    <div>
+      <div style="font-weight:700;font-size:16px;color:var(--emerald)">Pro Member</div>
+      <div style="font-size:13px;color:var(--text-2);margin-top:2px">You have full access to all features. Thank you for your support!</div>
+    </div>
+  </div>`;
+  document.getElementById('btn-upgrade').textContent = '✓ Current Plan';
+  document.getElementById('btn-upgrade').disabled = true;
+  document.getElementById('billing-section').style.display = '';
+} else {
+  statusEl.innerHTML = `<p style="font-size:14px;color:var(--text-2)">🚀 Upgrade to Pro to unlock AI coaching, premium videos, and more.</p>`;
+}
+
+document.getElementById('btn-upgrade').addEventListener('click', async () => {
+  if (status.is_premium) return;
+  try {
+    // Load price ID from backend config
+    let priceId = '';
+    try { const cfg = await api('/subscriptions/config'); priceId = cfg.price_id || ''; } catch {}
+    if (!priceId) {
+      toast('Stripe not configured — add STRIPE_SECRET_KEY and STRIPE_PRO_PRICE_ID to .env', 'error', 6000);
+      return;
+    }
+    const res = await api('/subscriptions/checkout', { method: 'POST', body: JSON.stringify({
+      price_id: priceId,
+      success_url: window.location.origin + '/subscription.html?success=1',
+      cancel_url: window.location.origin + '/subscription.html'
+    }) });
+    window.location.href = res.checkout_url;
+  } catch (ex) { toast(ex.message, 'error'); }
+});
+
+document.getElementById('btn-portal')?.addEventListener('click', async () => {
+  try {
+    const res = await api('/subscriptions/portal', { method: 'POST' });
+    window.location.href = res.portal_url;
+  } catch (ex) { toast(ex.message, 'error'); }
+});
+
+if (new URLSearchParams(window.location.search).get('success') === '1') {
+  toast('Welcome to Pro! ⭐', 'success');
+}
+</script>
+</body>
+</html>

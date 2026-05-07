@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FitPro — Video Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="shell"></div>
+<div class="app-shell">
+  <div class="main-content">
+    <div class="page-header">
+      <h1 style="font-size:22px;font-weight:700">🎬 Video Library</h1>
+      <button data-theme-toggle class="btn btn-icon btn-ghost">☀️</button>
+    </div>
+    <div class="page-body">
+      <!-- Filters -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+        <div id="level-chips" style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="chip active" data-level="">All Levels</button>
+          <button class="chip" data-level="beginner">Beginner</button>
+          <button class="chip" data-level="intermediate">Intermediate</button>
+          <button class="chip" data-level="advanced">Advanced</button>
+        </div>
+        <select class="input" id="mg-filter" style="width:auto">
+          <option value="">All Muscle Groups</option>
+          <option>chest</option><option>back</option><option>legs</option>
+          <option>shoulders</option><option>arms</option><option>core</option><option>cardio</option>
+        </select>
+        <select class="input" id="eq-filter-vid" style="width:auto">
+          <option value="">All Equipment</option>
+          <option>barbell</option><option>dumbbells</option><option>bodyweight</option>
+          <option>cable</option><option>machine</option>
+        </select>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2)">
+          Max:
+          <input type="range" id="duration-range" min="0" max="3600" step="60" value="3600" style="width:100px">
+          <span id="duration-label">Any</span>
+        </div>
+      </div>
+
+      <div id="video-grid" class="grid-3"></div>
+      <div id="video-empty" style="display:none" class="empty-state">
+        <div style="font-size:48px">🎬</div>
+        <h3>No videos found</h3>
+        <p>Try adjusting your filters</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Video Player Modal -->
+<div class="modal-overlay" id="modal-player">
+  <div class="modal" style="max-width:800px;padding:0;overflow:hidden">
+    <div style="position:relative">
+      <video id="video-player" controls style="width:100%;display:block;background:#000;max-height:450px"></video>
+      <button data-modal-close="modal-player" onclick="document.getElementById('video-player').pause()" class="btn btn-icon" style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.6);border:none;color:white;font-size:18px">✕</button>
+    </div>
+    <div style="padding:20px">
+      <h3 id="vp-title" style="font-size:18px;font-weight:700;margin-bottom:6px"></h3>
+      <p id="vp-desc" style="font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:10px"></p>
+      <div id="vp-meta" style="display:flex;gap:10px;flex-wrap:wrap"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+window.API_BASE = 'http://localhost:8000/api';
+import { api } from './js/api.js';
+import { buildSidebar, initTheme, openModal, closeModal, initModals, toggleTheme } from './js/ui.js';
+import { requireAuth } from './js/auth.js';
+
+requireAuth();
+initTheme();
+document.getElementById('shell').innerHTML = buildSidebar('videos.html');
+initModals();
+
+document.querySelectorAll('[data-theme-toggle]').forEach(b => b.addEventListener('click', toggleTheme));
+
+let filters = { level: '', muscle_group: '', equipment: '', duration_max: 0 };
+
+async function loadVideos() {
+  const p = new URLSearchParams();
+  if (filters.level) p.set('level', filters.level);
+  if (filters.muscle_group) p.set('muscle_group', filters.muscle_group);
+  if (filters.equipment) p.set('equipment', filters.equipment);
+  if (filters.duration_max) p.set('duration_max', filters.duration_max);
+  const videos = await api(`/community/videos?${p}`);
+  const grid = document.getElementById('video-grid');
+  const empty = document.getElementById('video-empty');
+  if (!videos.length) { grid.innerHTML = ''; empty.style.display = ''; return; }
+  empty.style.display = 'none';
+  grid.innerHTML = videos.map(v => `
+    <div class="video-card" onclick="playVideo(${JSON.stringify(JSON.stringify(v))})">
+      <div class="video-thumb">
+        <img src="${v.thumbnail_url || `https://picsum.photos/seed/${v.id}/400/225`}" alt="${v.title}" loading="lazy">
+        <div class="video-overlay"><div class="play-btn">▶</div></div>
+        <div class="duration-badge">${formatDur(v.duration_seconds)}</div>
+        ${v.is_premium ? '<div style="position:absolute;top:8px;left:8px;background:#fbbf24;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px">PRO</div>' : ''}
+      </div>
+      <div style="padding:12px">
+        <div style="font-weight:600;font-size:14px;margin-bottom:4px;line-height:1.4">${v.title}</div>
+        <div style="font-size:12px;color:var(--text-2)">${v.level} · ${v.views} views</div>
+      </div>
+    </div>`).join('');
+}
+
+function formatDur(s) {
+  const m = Math.floor(s / 60);
+  return m > 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+}
+
+window.playVideo = function(vStr) {
+  const v = JSON.parse(vStr);
+  document.getElementById('video-player').src = v.video_url;
+  document.getElementById('vp-title').textContent = v.title;
+  document.getElementById('vp-desc').textContent = v.description || '';
+  const groups = JSON.parse(v.muscle_groups || '[]');
+  document.getElementById('vp-meta').innerHTML = `
+    <span class="chip active">${v.level}</span>
+    ${groups.map(g => `<span class="chip">${g}</span>`).join('')}
+    <span style="font-size:12px;color:var(--text-2);align-self:center">${formatDur(v.duration_seconds)}</span>`;
+  openModal('modal-player');
+};
+
+document.querySelectorAll('[data-level]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-level]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filters.level = btn.dataset.level;
+    loadVideos();
+  });
+});
+document.getElementById('mg-filter').addEventListener('change', e => { filters.muscle_group = e.target.value; loadVideos(); });
+document.getElementById('eq-filter-vid').addEventListener('change', e => { filters.equipment = e.target.value; loadVideos(); });
+document.getElementById('duration-range').addEventListener('input', e => {
+  const v = +e.target.value;
+  filters.duration_max = v >= 3600 ? 0 : v;
+  document.getElementById('duration-label').textContent = v >= 3600 ? 'Any' : `${Math.floor(v / 60)}m`;
+  loadVideos();
+});
+
+loadVideos();
+</script>
+</body>
+</html>

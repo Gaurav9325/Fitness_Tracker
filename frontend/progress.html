@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FitPro — Progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="shell"></div>
+<div class="app-shell">
+  <div class="main-content">
+    <div class="page-header">
+      <h1 style="font-size:22px;font-weight:700">Progress Tracking</h1>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" id="btn-add-entry">+ Add Entry</button>
+        <button data-theme-toggle class="btn btn-icon btn-ghost">☀️</button>
+      </div>
+    </div>
+    <div class="page-body">
+
+      <!-- Metric Chart -->
+      <div class="card" style="margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <div class="card-title" style="margin:0">📈 Progress Chart</div>
+          <select class="input" id="metric-select" style="width:auto;font-size:13px">
+            <option value="weight_kg">Weight (kg)</option>
+            <option value="body_fat_pct">Body Fat %</option>
+            <option value="chest_cm">Chest (cm)</option>
+            <option value="waist_cm">Waist (cm)</option>
+            <option value="hips_cm">Hips (cm)</option>
+            <option value="arms_cm">Arms (cm)</option>
+            <option value="thighs_cm">Thighs (cm)</option>
+          </select>
+        </div>
+        <div style="height:280px"><canvas id="metric-chart"></canvas></div>
+      </div>
+
+      <!-- Before/After Comparison -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-title">📸 Before / After Comparison</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px">
+          <div class="input-group">
+            <label class="input-label">Before</label>
+            <select class="input" id="ba-date-a" style="width:auto"></select>
+          </div>
+          <div class="input-group">
+            <label class="input-label">After</label>
+            <select class="input" id="ba-date-b" style="width:auto"></select>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Angle</label>
+            <select class="input" id="ba-position" style="width:auto">
+              <option value="front">Front</option>
+              <option value="side">Side</option>
+              <option value="back">Back</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-compare">Compare →</button>
+        </div>
+        <div id="ba-slider-container"></div>
+      </div>
+
+      <!-- Entries List -->
+      <div>
+        <h2 style="font-size:15px;font-weight:700;margin-bottom:16px">All Entries</h2>
+        <div id="entries-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Entry Modal -->
+<div class="modal-overlay" id="modal-add-entry">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">New Progress Entry</h2>
+      <button data-modal-close="modal-add-entry" class="btn btn-icon btn-ghost">✕</button>
+    </div>
+    <form id="form-add-entry">
+      <div class="grid-2" style="gap:12px;margin-bottom:16px">
+        <div class="input-group" style="grid-column:1/-1">
+          <label class="input-label">Date *</label>
+          <input class="input" type="date" name="entry_date" required>
+        </div>
+        <div class="input-group"><label class="input-label">Weight (kg)</label><input class="input" type="number" step="0.1" name="weight_kg" placeholder="75.5"></div>
+        <div class="input-group"><label class="input-label">Body Fat %</label><input class="input" type="number" step="0.1" name="body_fat_pct" placeholder="15.0"></div>
+        <div class="input-group"><label class="input-label">Chest (cm)</label><input class="input" type="number" step="0.5" name="chest_cm"></div>
+        <div class="input-group"><label class="input-label">Waist (cm)</label><input class="input" type="number" step="0.5" name="waist_cm"></div>
+        <div class="input-group"><label class="input-label">Hips (cm)</label><input class="input" type="number" step="0.5" name="hips_cm"></div>
+        <div class="input-group"><label class="input-label">Arms (cm)</label><input class="input" type="number" step="0.5" name="arms_cm"></div>
+        <div class="input-group"><label class="input-label">Thighs (cm)</label><input class="input" type="number" step="0.5" name="thighs_cm"></div>
+        <div class="input-group" style="grid-column:1/-1"><label class="input-label">Notes</label><textarea class="input" name="notes" placeholder="How are you feeling?" rows="2"></textarea></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" data-modal-close="modal-add-entry" class="btn btn-ghost">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Entry</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Upload Photo Modal -->
+<div class="modal-overlay" id="modal-upload-photo">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Upload Progress Photo</h2>
+      <button data-modal-close="modal-upload-photo" class="btn btn-icon btn-ghost">✕</button>
+    </div>
+    <form id="form-upload-photo">
+      <input type="hidden" id="photo-entry-id">
+      <div class="input-group" style="margin-bottom:12px">
+        <label class="input-label">Angle</label>
+        <select class="input" id="photo-position">
+          <option value="front">Front</option>
+          <option value="side">Side</option>
+          <option value="back">Back</option>
+        </select>
+      </div>
+      <div class="input-group" style="margin-bottom:20px">
+        <label class="input-label">Photo</label>
+        <input type="file" id="photo-file" accept="image/*" class="input" style="padding:8px">
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" data-modal-close="modal-upload-photo" class="btn btn-ghost">Cancel</button>
+        <button type="submit" class="btn btn-primary">Upload Photo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+window.API_BASE = 'http://localhost:8000/api';
+import { requireAuth } from './js/auth.js';
+requireAuth();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script type="module" src="js/progress.js"></script>
+</body>
+</html>

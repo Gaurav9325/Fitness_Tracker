@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FitPro — Nutrition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div id="shell"></div>
+<div class="app-shell">
+  <div class="main-content">
+    <div class="page-header">
+      <div>
+        <h1 style="font-size:22px;font-weight:800">Nutrition</h1>
+        <p style="font-size:13px;color:var(--text-2);margin-top:2px">Track your meals and macros</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <input type="date" id="log-date" class="input" style="width:auto">
+      </div>
+    </div>
+
+    <div class="page-body">
+      <!-- Top Row: Calorie Ring + Food Search -->
+      <div class="nutrition-top-grid" style="display:grid;grid-template-columns:280px 1fr;gap:20px;margin-bottom:20px">
+
+        <!-- Calorie Ring -->
+        <div class="card" style="display:flex;flex-direction:column">
+          <div class="card-title">Daily Calories</div>
+          <div class="chart-wrapper" style="height:160px">
+            <canvas id="cal-ring"></canvas>
+            <div class="chart-center">
+              <div style="font-size:20px;font-weight:800;color:var(--text)" id="cal-pct">0%</div>
+              <div style="font-size:11px;color:var(--text-2);text-align:center" id="cal-num">0 / 2000 kcal</div>
+            </div>
+          </div>
+          <div id="macro-bars" style="margin-top:16px"></div>
+          <div class="divider"></div>
+          <div style="font-size:13px;color:var(--text-2)">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span>Fiber</span><span id="micro-fiber" style="color:var(--text);font-weight:600">0g</span>
+            </div>
+            <div style="display:flex;justify-content:space-between">
+              <span>Sodium</span><span id="micro-sodium" style="color:var(--text);font-weight:600">0mg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Food Search -->
+        <div class="card">
+          <div class="card-title">Log Food</div>
+          <!-- Meal type selector -->
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <button class="chip active" data-meal-type="breakfast">🌅 Breakfast</button>
+            <button class="chip" data-meal-type="lunch">☀️ Lunch</button>
+            <button class="chip" data-meal-type="dinner">🌙 Dinner</button>
+            <button class="chip" data-meal-type="snacks">🍎 Snacks</button>
+          </div>
+          <!-- Search bar -->
+          <div style="position:relative" id="food-search-wrapper">
+            <div style="display:flex;gap:8px;margin-bottom:8px">
+              <input class="input" id="food-search" placeholder="🔍 Search foods (e.g. chicken breast)…" style="flex:1">
+              <input class="input" id="serving-size" type="number" placeholder="100" value="100" style="width:80px">
+              <span style="align-self:center;font-size:13px;color:var(--text-2)">g</span>
+            </div>
+            <div id="food-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg-3);border:1px solid var(--border);border-radius:var(--radius);z-index:50;max-height:280px;overflow-y:auto;box-shadow:var(--shadow-lg)"></div>
+          </div>
+          <!-- Manual entry form -->
+          <div id="manual-entry-form" style="display:none;margin-top:12px;padding:16px;background:var(--bg-2);border-radius:var(--radius-sm);border:1px solid var(--border)">
+            <div class="card-title" style="margin-bottom:12px">Manual Entry</div>
+            <div class="grid-2" style="gap:8px;margin-bottom:10px">
+              <div class="input-group" style="grid-column:1/-1">
+                <input class="input" id="m-name" placeholder="Food name" style="font-size:13px">
+              </div>
+              <div class="input-group"><input class="input" id="m-cal" type="number" placeholder="Calories" style="font-size:13px"></div>
+              <div class="input-group"><input class="input" id="m-prot" type="number" placeholder="Protein (g)" style="font-size:13px"></div>
+              <div class="input-group"><input class="input" id="m-carbs" type="number" placeholder="Carbs (g)" style="font-size:13px"></div>
+              <div class="input-group"><input class="input" id="m-fat" type="number" placeholder="Fat (g)" style="font-size:13px"></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary btn-sm" id="btn-save-manual">Save</button>
+              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('manual-entry-form').style.display='none'">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meal Slots -->
+      <div class="grid-2 nutrition-meals-grid" style="margin-bottom:20px">
+        <!-- Breakfast -->
+        <div class="card ca-v">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div class="card-title" style="margin:0">🌅 Breakfast</div>
+            <span style="font-size:13px;font-weight:700;color:var(--violet)" id="total-breakfast">0 kcal</span>
+          </div>
+          <div id="meals-breakfast"><div style="font-size:13px;color:var(--text-3);padding:8px 0">No food logged yet</div></div>
+        </div>
+        <!-- Lunch -->
+        <div class="card ca-e">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div class="card-title" style="margin:0">☀️ Lunch</div>
+            <span style="font-size:13px;font-weight:700;color:var(--emerald)" id="total-lunch">0 kcal</span>
+          </div>
+          <div id="meals-lunch"><div style="font-size:13px;color:var(--text-3);padding:8px 0">No food logged yet</div></div>
+        </div>
+        <!-- Dinner -->
+        <div class="card ca-a">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div class="card-title" style="margin:0">🌙 Dinner</div>
+            <span style="font-size:13px;font-weight:700;color:var(--orange)" id="total-dinner">0 kcal</span>
+          </div>
+          <div id="meals-dinner"><div style="font-size:13px;color:var(--text-3);padding:8px 0">No food logged yet</div></div>
+        </div>
+        <!-- Snacks -->
+        <div class="card ca-r">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div class="card-title" style="margin:0">🍎 Snacks</div>
+            <span style="font-size:13px;font-weight:700;color:var(--rose)" id="total-snacks">0 kcal</span>
+          </div>
+          <div id="meals-snacks"><div style="font-size:13px;color:var(--text-3);padding:8px 0">No food logged yet</div></div>
+        </div>
+      </div>
+
+      <!-- Water Tracker -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <div>
+            <div class="card-title" style="margin:0">💧 Daily Water Intake</div>
+            <div style="font-size:12px;color:var(--text-2);margin-top:3px">Tap a glass to log water</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:22px;font-weight:800;color:var(--sky)" id="water-cups-big">0</div>
+            <div style="font-size:11.5px;color:var(--text-2)" id="water-amount">0ml / 2500ml</div>
+          </div>
+        </div>
+        <!-- Progress bar -->
+        <div class="progress-bar" style="height:8px;margin-bottom:20px;border-radius:99px">
+          <div class="progress-fill pf-s" id="water-progress-bar" style="width:0%;transition:width 500ms ease"></div>
+        </div>
+        <!-- 8 glass grid -->
+        <div id="water-grid" style="display:grid;grid-template-columns:repeat(8,1fr);gap:8px"></div>
+        <!-- Quick add buttons -->
+        <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="window.addWaterQuick(1)">+1 glass</button>
+          <button class="btn btn-ghost btn-sm" onclick="window.addWaterQuick(2)">+2 glasses</button>
+          <button class="btn btn-ghost btn-sm" onclick="window.addWaterQuick(4)">+500ml</button>
+          <button class="btn btn-ghost btn-sm" style="margin-left:auto;color:var(--text-3)" onclick="window.clearWater()">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+window.API_BASE = 'http://localhost:8000/api';
+import { requireAuth } from './js/auth.js';
+requireAuth();
+</script>
+<script type="module" src="js/nutrition.js"></script>
+</body>
+</html>

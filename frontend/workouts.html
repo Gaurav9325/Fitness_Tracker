@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FitPro — Workouts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="shell"></div>
+<div class="app-shell">
+  <div class="main-content">
+    <div class="page-header">
+      <h1 style="font-size:22px;font-weight:700">Workouts</h1>
+      <button data-theme-toggle class="btn btn-icon btn-ghost">☀️</button>
+    </div>
+    <div class="page-body">
+
+      <!-- Active Plan Banner -->
+      <div id="active-plan-banner"></div>
+
+      <!-- Tabs -->
+      <div style="display:flex;gap:8px;margin-bottom:20px;border-bottom:1px solid var(--border);padding-bottom:4px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm active" data-tab="log" style="border:none">🏋️ Log Workout</button>
+        <button class="btn btn-ghost btn-sm" data-tab="library" style="border:none">📚 Exercise Library</button>
+        <button class="btn btn-ghost btn-sm" data-tab="planner" style="border:none">📅 Weekly Planner</button>
+        <button class="btn btn-ghost btn-sm" data-tab="history" style="border:none">📊 History</button>
+        <button class="btn btn-ghost btn-sm" data-tab="prs" style="border:none">🏆 PRs</button>
+      </div>
+
+      <!-- Log Workout Panel -->
+      <div data-panel id="panel-log">
+        <div id="start-session-form">
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title">Start New Workout</div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <input class="input" id="session-name" placeholder="Workout name (e.g. Push Day)" style="flex:1;min-width:200px">
+              <button class="btn btn-primary" id="btn-start-session">💪 Start Session</button>
+            </div>
+          </div>
+        </div>
+        <div id="active-session" style="display:none">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <h2 style="font-size:16px;font-weight:700">Active Session</h2>
+            <button class="btn btn-primary" id="btn-finish-workout">✓ Finish Workout</button>
+          </div>
+          <div id="session-exercises"></div>
+          <p style="font-size:13px;color:var(--text-3);margin-top:8px">💡 Click exercises in the Library tab to add them here</p>
+        </div>
+      </div>
+
+      <!-- Exercise Library Panel -->
+      <div data-panel id="panel-library" style="display:none">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+          <div style="position:relative;flex:1;min-width:200px" id="ex-search-wrapper">
+            <input class="input" id="ex-search" placeholder="🔍 Search exercises to add or filter library…" style="width:100%">
+            <div id="ex-dropdown" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--bg-3);border:1px solid var(--border);border-radius:var(--r);z-index:50;max-height:320px;overflow-y:auto;box-shadow:var(--sh-lg)"></div>
+          </div>
+          <select class="input" id="eq-filter" style="width:auto">
+            <option value="">All Equipment</option>
+            <option>barbell</option><option>dumbbells</option><option>bodyweight</option>
+            <option>cable</option><option>machine</option><option>other</option>
+          </select>
+        </div>
+        <div id="muscle-chips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px"></div>
+        <div id="exercise-grid" class="grid-3"></div>
+      </div>
+
+      <!-- Weekly Planner Panel -->
+      <div data-panel id="panel-planner" style="display:none">
+        <h2 style="font-size:15px;font-weight:700;margin-bottom:16px">This Week's Plan</h2>
+        <div id="planner-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;overflow-x:auto"></div>
+      </div>
+
+      <!-- History Panel -->
+      <div data-panel id="panel-history" style="display:none">
+        <h2 style="font-size:15px;font-weight:700;margin-bottom:16px">Workout History</h2>
+        <div id="session-history"></div>
+      </div>
+
+      <!-- PRs Panel -->
+      <div data-panel id="panel-prs" style="display:none">
+        <h2 style="font-size:15px;font-weight:700;margin-bottom:16px">Personal Records</h2>
+        <div class="card">
+          <table class="data-table">
+            <thead><tr><th>Exercise</th><th>Best Weight</th><th>Date</th></tr></thead>
+            <tbody id="pr-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Rest Timer Modal -->
+<div class="modal-overlay" id="modal-rest-timer">
+  <div class="modal" style="max-width:300px;text-align:center">
+    <div class="modal-header"><h2 class="modal-title">Rest Timer</h2><button data-modal-close="modal-rest-timer" class="btn btn-icon btn-ghost">✕</button></div>
+    <div class="timer-ring" style="margin:20px auto">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" stroke-width="8"/>
+        <circle id="timer-circle" cx="60" cy="60" r="52" fill="none" stroke="var(--emerald)" stroke-width="8" stroke-dasharray="326.7" stroke-dashoffset="0" stroke-linecap="round"/>
+      </svg>
+      <div class="timer-text" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:32px;font-weight:700" id="rest-seconds">90</div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button class="btn btn-ghost btn-sm" onclick="window.startRest(60)">60s</button>
+      <button class="btn btn-ghost btn-sm" onclick="window.startRest(90)">90s</button>
+      <button class="btn btn-ghost btn-sm" onclick="window.startRest(120)">2min</button>
+    </div>
+  </div>
+</div>
+
+<!-- Workout Summary Modal -->
+<div class="modal-overlay" id="modal-workout-summary">
+  <div class="modal" style="text-align:center">
+    <div style="font-size:56px;margin-bottom:16px">🎉</div>
+    <h2 style="font-size:22px;font-weight:800;margin-bottom:8px">Workout Complete!</h2>
+    <div class="grid-3" style="margin:20px 0;gap:12px">
+      <div class="card" style="padding:12px"><div style="font-size:11px;color:var(--text-2);text-transform:uppercase;margin-bottom:4px">Volume</div><div style="font-size:20px;font-weight:700;color:var(--emerald)" id="summary-vol">0 kg</div></div>
+      <div class="card" style="padding:12px"><div style="font-size:11px;color:var(--text-2);text-transform:uppercase;margin-bottom:4px">Duration</div><div style="font-size:20px;font-weight:700" id="summary-dur">0m</div></div>
+      <div class="card" style="padding:12px"><div style="font-size:11px;color:var(--text-2);text-transform:uppercase;margin-bottom:4px">Sets</div><div style="font-size:20px;font-weight:700" id="summary-sets">0</div></div>
+    </div>
+    <button class="btn btn-primary" data-modal-close="modal-workout-summary">Done</button>
+  </div>
+</div>
+
+<script type="module">
+window.API_BASE = 'http://localhost:8000/api';
+import { requireAuth } from './js/auth.js';
+requireAuth();
+</script>
+<script type="module" src="js/workouts.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FitPro — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="shell"></div>
+<div class="app-shell">
+  <div class="main-content">
+    <div class="page-header">
+      <div>
+        <h1 style="font-size:22px;font-weight:800" id="user-name">Hey there 👋</h1>
+        <p style="font-size:13px;color:var(--text-2);margin-top:2px" id="today-date"></p>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="streak-badge">🔥 <span id="streak-count">0</span>-day streak</div>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div id="adjustment-banner"></div>
+
+      <!-- Skeleton -->
+      <div id="skel-summary">
+        <div class="grid-4 dashboard-stats" style="margin-bottom:20px">
+          <div class="skel-card skeleton"></div><div class="skel-card skeleton"></div>
+          <div class="skel-card skeleton"></div><div class="skel-card skeleton"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+          <div class="skel-card skeleton" style="height:220px"></div>
+          <div class="skel-card skeleton" style="height:220px"></div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div id="summary-content" style="display:none">
+
+        <!-- Stat Cards -->
+        <div class="grid-4 dashboard-stats" style="margin-bottom:20px">
+          <div class="card ca-v">
+            <div class="card-title">Calories Today</div>
+            <div class="card-value"><span id="cal-consumed">0</span></div>
+            <div class="card-sub">Goal: <span id="cal-goal">2000</span> kcal</div>
+            <div class="progress-bar" style="height:4px;margin-top:10px"><div class="progress-fill" id="cal-bar" style="width:0%"></div></div>
+          </div>
+          <div class="card ca-e">
+            <div class="card-title">Workouts Today</div>
+            <div class="card-value"><span id="workouts-done">0</span></div>
+            <div class="card-sub"><span id="week-workouts">0</span> this week</div>
+          </div>
+          <div class="card ca-s" style="border-top:2.5px solid var(--sky)">
+            <div class="card-title">Water</div>
+            <div class="card-value"><span id="water-cups">0</span><span style="font-size:15px;font-weight:400;color:var(--text-2)">/8 cups</span></div>
+            <div class="card-sub">Stay hydrated 💧</div>
+          </div>
+          <div class="card ca-a" style="border-top:2.5px solid var(--amber)">
+            <div class="card-title">Active Streak</div>
+            <div class="card-value" style="color:var(--amber)">🔥 <span id="streak-count-2">0</span></div>
+            <div class="card-sub">Days in a row</div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="dashboard-charts" style="display:grid;grid-template-columns:1fr 1.5fr;gap:18px;margin-bottom:20px">
+          <div class="card">
+            <div class="card-title">Macros Today</div>
+            <div class="chart-wrapper" style="height:180px">
+              <canvas id="macro-chart"></canvas>
+              <div class="chart-center" id="macro-center"></div>
+            </div>
+            <div id="macro-stats" style="margin-top:10px"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Weekly Activity</div>
+            <div style="height:180px"><canvas id="activity-chart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Recent Workouts + Today's Meals -->
+        <div class="grid-2" style="margin-bottom:20px">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div class="card-title" style="margin:0">Recent Workouts</div>
+              <a href="workouts.html" style="font-size:12px;color:var(--violet);text-decoration:none">View all →</a>
+            </div>
+            <div id="recent-workouts"><div style="color:var(--text-3);font-size:13px">Loading…</div></div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div class="card-title" style="margin:0">Today's Meals</div>
+              <a href="nutrition.html" style="font-size:12px;color:var(--violet);text-decoration:none">Log food →</a>
+            </div>
+            <div id="recent-meals"><div style="color:var(--text-3);font-size:13px">Loading…</div></div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">Quick Actions</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" id="btn-start-workout">💪 Start Workout</button>
+            <button class="btn btn-ghost" id="btn-log-meal">🥗 Log Meal</button>
+            <button class="btn btn-ghost" id="btn-log-water">💧 Log Water</button>
+            <a href="ai-coach.html" class="btn btn-ghost">🤖 Ask AI Coach</a>
+            <a href="progress.html" class="btn btn-ghost">📸 Log Progress</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+window.API_BASE = 'http://localhost:8000/api';
+import { requireAuth } from './js/auth.js';
+requireAuth();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FitPro — Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="shell"></div>
+<div class="app-shell">
+  <div class="main-content">
+    <div class="page-header">
+      <h1 style="font-size:22px;font-weight:700">Settings</h1>
+      <button data-theme-toggle class="btn btn-icon btn-ghost">☀️</button>
+    </div>
+    <div class="page-body" style="max-width:640px">
+
+      <!-- Avatar -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-title">Profile Photo</div>
+        <div style="display:flex;align-items:center;gap:16px">
+          <img id="avatar-preview" src="https://ui-avatars.com/api/?name=User&background=10131c&color=7c6af7&size=72" alt="Avatar"
+            style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--border)">
+          <div>
+            <input type="file" id="avatar-input" accept="image/*" style="display:none">
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('avatar-input').click()">Change Photo</button>
+            <div style="font-size:12px;color:var(--text-2);margin-top:4px">JPG, PNG or WEBP · Max 5MB</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Form -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-title">Personal Info</div>
+        <form id="form-profile">
+          <div class="grid-2" style="gap:12px;margin-bottom:16px">
+            <div class="input-group" style="grid-column:1/-1">
+              <label class="input-label">Full Name</label>
+              <input class="input" id="p-name" name="full_name" placeholder="Your name">
+            </div>
+            <div class="input-group">
+              <label class="input-label">Age</label>
+              <input class="input" id="p-age" name="age" type="number" placeholder="25" min="13" max="120">
+            </div>
+            <div class="input-group">
+              <label class="input-label">Weight (kg)</label>
+              <input class="input" id="p-weight" name="weight_kg" type="number" step="0.1" placeholder="70.0">
+            </div>
+            <div class="input-group">
+              <label class="input-label">Height (cm)</label>
+              <input class="input" id="p-height" name="height_cm" type="number" step="0.5" placeholder="175">
+            </div>
+            <div class="input-group">
+              <label class="input-label">Weekly Availability</label>
+              <select class="input" id="p-avail" name="weekly_availability">
+                <option value="2">2 days/week</option>
+                <option value="3">3 days/week</option>
+                <option value="4">4 days/week</option>
+                <option value="5">5 days/week</option>
+                <option value="6">6 days/week</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label class="input-label">Fitness Goal</label>
+              <select class="input" id="p-goal" name="fitness_goal">
+                <option value="lose fat">Lose Fat</option>
+                <option value="build muscle">Build Muscle</option>
+                <option value="maintain">Maintain</option>
+                <option value="athletic performance">Athletic Performance</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label class="input-label">Experience Level</label>
+              <select class="input" id="p-exp" name="experience_level">
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit" id="btn-save-profile">Save Changes</button>
+          <div id="bmi-display" style="margin-top:14px;display:none;padding:12px;background:var(--bg-2);border-radius:8px;border:1px solid var(--border)">
+            <div style="font-size:12px;color:var(--text-2);margin-bottom:4px">BMI Estimate</div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="font-size:24px;font-weight:800" id="bmi-value">—</div>
+              <div>
+                <div style="font-size:13px;font-weight:600" id="bmi-category">—</div>
+                <div style="font-size:11px;color:var(--text-2)">Based on height & weight</div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Nutrition Goals -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-title">Nutrition Goals</div>
+        <div class="grid-2" style="gap:12px;margin-bottom:16px">
+          <div class="input-group">
+            <label class="input-label">Daily Calorie Goal (kcal)</label>
+            <input class="input" id="p-cal-goal" type="number" placeholder="2000" min="500" max="10000">
+          </div>
+          <div class="input-group">
+            <label class="input-label">Daily Water Goal (ml)</label>
+            <input class="input" id="p-water-goal" type="number" placeholder="2500" min="500" max="10000">
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btn-save-nutrition">Save Goals</button>
+      </div>
+
+      <!-- Account -->
+      <div class="card" style="border-color:rgba(248,113,113,0.3)">
+        <div class="section-title" style="color:#f87171">Account</div>
+        <p style="font-size:13px;color:var(--text-2);margin-bottom:12px">Manage your subscription and billing settings.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a href="subscription.html" class="btn btn-ghost btn-sm">⭐ Manage Subscription</a>
+          <button class="btn btn-danger btn-sm" onclick="import('./js/auth.js').then(m=>m.logout())">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+window.API_BASE = 'http://localhost:8000/api';
+import { api, getToken } from './js/api.js';
+import { buildSidebar, initTheme, toast, toggleTheme } from './js/ui.js';
+import { getMe, updateMe, requireAuth } from './js/auth.js';
+
+requireAuth();
+initTheme();
+document.getElementById('shell').innerHTML = buildSidebar('settings.html');
+document.querySelectorAll('[data-theme-toggle]').forEach(b => b.addEventListener('click', toggleTheme));
+
+const user = await getMe();
+document.getElementById('p-name').value = user.full_name || '';
+document.getElementById('p-age').value = user.age || '';
+document.getElementById('p-weight').value = user.weight_kg || '';
+document.getElementById('p-height').value = user.height_cm || '';
+document.getElementById('p-avail').value = user.weekly_availability || 3;
+document.getElementById('p-goal').value = user.fitness_goal || 'maintain';
+document.getElementById('p-exp').value = user.experience_level || 'beginner';
+document.getElementById('p-cal-goal').value = user.daily_calorie_goal || 2000;
+document.getElementById('p-water-goal').value = user.daily_water_goal_ml || 2500;
+
+if (user.avatar_url) {
+  document.getElementById('avatar-preview').src = user.avatar_url;
+} else {
+  document.getElementById('avatar-preview').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.full_name || 'User')}&background=10131c&color=7c6af7&size=72`;
+}
+
+document.getElementById('avatar-input').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const fd = new FormData(); fd.append('file', file);
+  const r = await fetch(`${window.API_BASE}/auth/me/avatar`, { method: 'POST', body: fd, headers: { Authorization: `Bearer ${getToken()}` } });
+  if (r.ok) { const u = await r.json(); document.getElementById('avatar-preview').src = u.avatar_url; toast('Avatar updated! 📸', 'success'); }
+  else toast('Upload failed', 'error');
+});
+
+document.getElementById('form-profile').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('btn-save-profile');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    const body = {
+      full_name: document.getElementById('p-name').value,
+      age: +document.getElementById('p-age').value || undefined,
+      weight_kg: +document.getElementById('p-weight').value || undefined,
+      height_cm: +document.getElementById('p-height').value || undefined,
+      weekly_availability: +document.getElementById('p-avail').value,
+      fitness_goal: document.getElementById('p-goal').value,
+      experience_level: document.getElementById('p-exp').value
+    };
+    await updateMe(body);
+    toast('Profile saved! ✓', 'success');
+  } catch (ex) { toast(ex.message, 'error'); }
+  btn.disabled = false; btn.textContent = 'Save Changes';
+});
+
+// Live BMI calculator
+function updateBMI() {
+  const w = +document.getElementById('p-weight').value;
+  const h = +document.getElementById('p-height').value;
+  const display = document.getElementById('bmi-display');
+  if (!w || !h || !display) return;
+  const bmi = w / Math.pow(h / 100, 2);
+  const cat = bmi < 18.5 ? ['Underweight','var(--sky)'] : bmi < 25 ? ['Healthy Weight','var(--emerald)'] : bmi < 30 ? ['Overweight','var(--amber)'] : ['Obese','var(--rose)'];
+  document.getElementById('bmi-value').textContent = bmi.toFixed(1);
+  document.getElementById('bmi-value').style.color = cat[1];
+  document.getElementById('bmi-category').textContent = cat[0];
+  document.getElementById('bmi-category').style.color = cat[1];
+  display.style.display = '';
+}
+document.getElementById('p-weight').addEventListener('input', updateBMI);
+document.getElementById('p-height').addEventListener('input', updateBMI);
+
+document.getElementById('btn-save-nutrition').addEventListener('click', async () => {
+  await updateMe({
+    daily_calorie_goal: +document.getElementById('p-cal-goal').value,
+    daily_water_goal_ml: +document.getElementById('p-water-goal').value
+  });
+  toast('Goals saved! ✓', 'success');
+});
+</script>
+</body>
+</html>

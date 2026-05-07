@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FitPro — Community</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="shell"></div>
+<div class="app-shell">
+  <div class="main-content">
+    <div class="page-header">
+      <h1 style="font-size:22px;font-weight:700">Community</h1>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" id="btn-new-post">+ Share</button>
+        <button data-theme-toggle class="btn btn-icon btn-ghost">☀️</button>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="community-grid" style="display:grid;grid-template-columns:1.5fr 1fr;gap:20px">
+
+        <!-- Feed -->
+        <div>
+          <h2 class="section-title">Community Feed</h2>
+          <div id="feed"></div>
+          <div id="feed-sentinel" style="height:20px"></div>
+          <!-- Mobile: challenges + badges shown below feed -->
+          <div class="community-sidebar-mobile" style="display:none">
+            <h2 class="section-title" style="margin-top:20px">Active Challenges</h2>
+            <div id="challenges-list-mobile" style="margin-bottom:20px"></div>
+            <h2 class="section-title">Your Badges</h2>
+            <div id="badges-grid-mobile" class="grid-2" style="gap:10px"></div>
+          </div>
+        </div>
+
+        <!-- Sidebar: Challenges + Badges -->
+        <div class="community-sidebar">
+          <h2 class="section-title">Active Challenges</h2>
+          <div id="challenges-list" style="margin-bottom:24px"></div>
+
+          <h2 class="section-title">Your Badges</h2>
+          <div id="badges-grid" class="grid-2" style="gap:10px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- New Post Modal -->
+<div class="modal-overlay" id="modal-new-post">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Share with Community</h2>
+      <button data-modal-close="modal-new-post" class="btn btn-icon btn-ghost">✕</button>
+    </div>
+    <form id="form-new-post">
+      <div class="input-group" style="margin-bottom:12px">
+        <label class="input-label">Post Type</label>
+        <select class="input" name="post_type">
+          <option value="custom_post">💬 General Post</option>
+          <option value="workout_complete">💪 Workout Complete</option>
+          <option value="milestone">🎯 Milestone</option>
+          <option value="progress_photo">📸 Progress Update</option>
+        </select>
+      </div>
+      <div class="input-group" style="margin-bottom:20px">
+        <label class="input-label">Content</label>
+        <textarea class="input" name="content" rows="4" placeholder="Share your progress, thoughts, or achievements…" required></textarea>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" data-modal-close="modal-new-post" class="btn btn-ghost">Cancel</button>
+        <button type="submit" class="btn btn-primary">Post 🚀</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Leaderboard Modal -->
+<div class="modal-overlay" id="modal-leaderboard">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="lb-title">Leaderboard</h2>
+      <button data-modal-close="modal-leaderboard" class="btn btn-icon btn-ghost">✕</button>
+    </div>
+    <div id="lb-body"></div>
+  </div>
+</div>
+
+<script type="module">
+window.API_BASE = 'http://localhost:8000/api';
+import { requireAuth } from './js/auth.js';
+requireAuth();
+</script>
+<script type="module" src="js/community.js"></script>
+</body>
+</html>

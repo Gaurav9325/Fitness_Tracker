@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FitPro — Your AI-Powered Fitness Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<style>
+.landing { min-height: 100dvh; display: flex; flex-direction: column; }
+.landing-nav { display: flex; align-items: center; justify-content: space-between; padding: 16px 32px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg-2); z-index: 10; backdrop-filter: blur(10px); }
+.logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
+.logo span { color: var(--emerald); }
+.hero { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 80px 24px; background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(57,255,130,0.06), transparent 70%); }
+.hero-content { max-width: 720px; }
+.hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 4px 16px; border-radius: 99px; background: var(--emerald-glow); color: var(--emerald); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 24px; }
+.hero h1 { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; margin-bottom: 20px; }
+.hero h1 .accent { color: var(--emerald); }
+.hero p { font-size: 1.1rem; color: var(--text-2); max-width: 54ch; margin: 0 auto 32px; }
+.hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.features { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px,100%), 1fr)); gap: 16px; padding: 60px 32px; max-width: 1200px; margin: 0 auto; width: 100%; }
+.feature-card { background: var(--bg-3); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+.feature-icon { width: 48px; height: 48px; border-radius: 10px; background: var(--emerald-glow); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; font-size: 24px; }
+.feature-card h3 { font-weight: 700; margin-bottom: 8px; }
+.feature-card p { color: var(--text-2); font-size: 14px; }
+.auth-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+.auth-panel { background: var(--bg-3); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; width: 100%; max-width: 420px; box-shadow: 0 24px 80px rgba(0,0,0,0.5); animation: slideUp 250ms cubic-bezier(0.16,1,0.3,1); }
+@keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+.auth-tabs { display: flex; gap: 4px; background: var(--bg-2); border-radius: var(--radius-sm); padding: 4px; margin-bottom: 24px; }
+.auth-tab { flex: 1; padding: 8px; text-align: center; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all var(--transition); color: var(--text-2); }
+.auth-tab.active { background: var(--bg-3); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--text-3); font-size: 13px; }
+.auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.google-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px; background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius-sm); font-weight: 600; font-size: 14px; transition: background var(--transition); cursor: pointer; color: var(--text); font-family: var(--font); }
+.google-btn:hover { background: var(--border); }
+.hidden { display: none !important; }
+.form-error { font-size: 12px; color: #f87171; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="landing" id="landing-page">
+  <nav class="landing-nav">
+    <div class="logo"><div class="logo-icon">⚡</div>Fit<span>Pro</span></div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <button data-theme-toggle class="btn btn-icon btn-ghost" aria-label="Toggle theme">☀️</button>
+      <button class="btn btn-ghost btn-sm" id="open-login-btn">Sign in</button>
+      <button class="btn btn-primary btn-sm" id="open-register-btn">Get started free</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-eyebrow">⚡ AI-Powered Fitness Platform</div>
+      <h1>Train smarter.<br><span class="accent">Achieve more.</span></h1>
+      <p>FitPro combines AI coaching, workout tracking, nutrition logging, and community challenges into one premium platform.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary" style="padding:13px 28px;font-size:15px" id="hero-register-btn">Start for free →</button>
+        <button class="btn btn-ghost" style="padding:13px 28px;font-size:15px" id="hero-login-btn">Sign in</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="features">
+    <div class="feature-card"><div class="feature-icon">🤖</div><h3>AI Coach</h3><p>Get personalized workout plans and real-time coaching from GPT-4o.</p></div>
+    <div class="feature-card"><div class="feature-icon">💪</div><h3>Workout Tracker</h3><p>Log sets, reps, and weight with a rest timer and personal record tracking.</p></div>
+    <div class="feature-card"><div class="feature-icon">🥗</div><h3>Nutrition Logger</h3><p>Search 3M+ foods via Open Food Facts and track your macros daily.</p></div>
+    <div class="feature-card"><div class="feature-icon">📸</div><h3>Progress Photos</h3><p>Upload and compare front/side/back photos with our before-after slider.</p></div>
+    <div class="feature-card"><div class="feature-icon">🏆</div><h3>Challenges</h3><p>Join weekly challenges and climb the leaderboard with your community.</p></div>
+    <div class="feature-card"><div class="feature-icon">🎬</div><h3>Video Library</h3><p>200+ workout videos filtered by muscle group, level, and equipment.</p></div>
+  </div>
+</div>
+
+<!-- Auth Panel -->
+<div class="auth-overlay hidden" id="auth-overlay">
+  <div class="auth-panel">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div class="logo" style="font-size:1.2rem">Fit<span>Pro</span></div>
+      <button class="btn btn-icon btn-ghost" id="close-auth-btn" aria-label="Close">✕</button>
+    </div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" data-tab="login">Sign in</div>
+      <div class="auth-tab" data-tab="register">Sign up</div>
+    </div>
+
+    <!-- Login form -->
+    <form id="login-form">
+      <div class="input-group" style="margin-bottom:12px">
+        <label class="input-label">Email</label>
+        <input class="input" type="email" id="login-email" placeholder="you@example.com" required>
+      </div>
+      <div class="input-group" style="margin-bottom:16px">
+        <label class="input-label">Password</label>
+        <input class="input" type="password" id="login-password" placeholder="••••••••" required>
+        <div class="form-error hidden" id="login-error"></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%" id="login-submit-btn" type="submit">Sign in</button>
+      <div class="auth-divider">or</div>
+      <button type="button" class="google-btn" id="google-login-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+    </form>
+
+    <!-- Register form -->
+    <form id="register-form" class="hidden">
+      <div class="input-group" style="margin-bottom:12px">
+        <label class="input-label">Full name</label>
+        <input class="input" type="text" id="reg-name" placeholder="Alex Johnson">
+      </div>
+      <div class="input-group" style="margin-bottom:12px">
+        <label class="input-label">Email</label>
+        <input class="input" type="email" id="reg-email" placeholder="you@example.com" required>
+      </div>
+      <div class="input-group" style="margin-bottom:16px">
+        <label class="input-label">Password</label>
+        <input class="input" type="password" id="reg-password" placeholder="Min. 8 characters" required minlength="8">
+        <div class="form-error hidden" id="reg-error"></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%" id="register-submit-btn" type="submit">Create account</button>
+      <div class="auth-divider">or</div>
+      <button type="button" class="google-btn" id="google-reg-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Sign up with Google
+      </button>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+window.API_BASE = 'http://localhost:8000/api';
+import { api, setToken } from './js/api.js';
+import { initTheme, toggleTheme } from './js/ui.js';
+
+initTheme();
+document.querySelectorAll('[data-theme-toggle]').forEach(b => b.addEventListener('click', toggleTheme));
+
+const overlay = document.getElementById('auth-overlay');
+function openAuth(tab = 'login') {
+  overlay.classList.remove('hidden');
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('register-form').classList.toggle('hidden', tab !== 'register');
+}
+document.getElementById('open-login-btn').onclick = () => openAuth('login');
+document.getElementById('hero-login-btn').onclick = () => openAuth('login');
+document.getElementById('open-register-btn').onclick = () => openAuth('register');
+document.getElementById('hero-register-btn').onclick = () => openAuth('register');
+document.getElementById('close-auth-btn').onclick = () => overlay.classList.add('hidden');
+overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.add('hidden'); });
+document.querySelectorAll('.auth-tab').forEach(tab => tab.addEventListener('click', () => openAuth(tab.dataset.tab)));
+
+document.getElementById('login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('login-submit-btn');
+  const errEl = document.getElementById('login-error');
+  btn.disabled = true; btn.textContent = 'Signing in…'; errEl.classList.add('hidden');
+  try {
+    const d = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email: document.getElementById('login-email').value, password: document.getElementById('login-password').value }) });
+    setToken(d.access_token);
+    localStorage.setItem('refresh_token', d.refresh_token);
+    window.location.href = '/dashboard.html';
+  } catch (err) {
+    errEl.textContent = err.message || 'Login failed';
+    errEl.classList.remove('hidden');
+    btn.disabled = false; btn.textContent = 'Sign in';
+  }
+});
+
+document.getElementById('register-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('register-submit-btn');
+  const errEl = document.getElementById('reg-error');
+  btn.disabled = true; btn.textContent = 'Creating account…'; errEl.classList.add('hidden');
+  try {
+    const d = await api('/auth/register', { method: 'POST', body: JSON.stringify({ email: document.getElementById('reg-email').value, password: document.getElementById('reg-password').value, full_name: document.getElementById('reg-name').value || 'Athlete' }) });
+    setToken(d.access_token);
+    localStorage.setItem('refresh_token', d.refresh_token);
+    window.location.href = '/dashboard.html';
+  } catch (err) {
+    errEl.textContent = err.message || 'Registration failed';
+    errEl.classList.remove('hidden');
+    btn.disabled = false; btn.textContent = 'Create account';
+  }
+});
+
+const googleLogin = () => { window.location.href = `${window.API_BASE}/auth/google`; };
+document.getElementById('google-login-btn').onclick = googleLogin;
+document.getElementById('google-reg-btn').onclick = googleLogin;
+
+// Only check session if a token actually exists in storage
+if (localStorage.getItem('access_token')) {
+  api('/auth/me')
+    .then(user => { if (user) window.location.replace('/dashboard.html'); })
+    .catch(() => {
+      // Token was invalid — wipe it so we don't loop
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
+    });
+}
+</script>
+</body>
+</html>
